@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "250960656842",
+    "project_id": "salonetic-4be32",
+    "storage_bucket": "salonetic-4be32.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:250960656842:android:8864c0731e90571acab733",
+        "android_client_info": {
+          "package_name": "com.example.salonetic"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "250960656842-or6u75ae289ietbm9ulcagm3l2elqi9b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAy2nS8MfL5aCiddtSjyH_Cjo4eseIWDnI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "250960656842-or6u75ae289ietbm9ulcagm3l2elqi9b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:250960656842:android:d2be9964494cb2c8cab733",
+        "android_client_info": {
+          "package_name": "om.example.Salonatic"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "250960656842-or6u75ae289ietbm9ulcagm3l2elqi9b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAy2nS8MfL5aCiddtSjyH_Cjo4eseIWDnI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "250960656842-or6u75ae289ietbm9ulcagm3l2elqi9b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
