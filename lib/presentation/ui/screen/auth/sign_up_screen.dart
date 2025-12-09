@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_role.dart';
 import 'package:salonetic/presentation/ui/screen/auth/verify_email.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignUp extends StatefulWidget {
-  const SignUp({super.key});
+  final AuthRole role;
+  const SignUp({super.key, required this.role});
 
   @override
   State<SignUp> createState() => _SignUpScreenState();
@@ -35,8 +37,7 @@ class _SignUpScreenState extends State<SignUp> {
   Future<void> _handleSignUp() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_passwordTEController.text.trim() !=
-        _confirmPasswordTEController.text.trim()) {
+    if (_passwordTEController.text.trim() != _confirmPasswordTEController.text.trim()) {
       Get.snackbar("Error", "Passwords do not match");
       return;
     }
@@ -44,7 +45,6 @@ class _SignUpScreenState extends State<SignUp> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. Create Firebase User
       final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailTEController.text.trim(),
         password: _passwordTEController.text.trim(),
@@ -56,7 +56,10 @@ class _SignUpScreenState extends State<SignUp> {
         return;
       }
 
-      // 2. Create Firestore record (Signup always customer)
+      final idToken = await user.getIdToken();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('token', idToken!);
+
       await FirebaseFirestore.instance
           .collection("users")
           .doc(user.uid)
@@ -66,11 +69,9 @@ class _SignUpScreenState extends State<SignUp> {
         "createdAt": FieldValue.serverTimestamp(),
       });
 
-      // 3. Send verification email
       await user.sendEmailVerification();
 
-      // 4. Go to VerifyEmail screen
-      Get.off(() => const VerifyEmail());
+      Get.off(() => VerifyEmail(role:widget.role));
 
     } on FirebaseAuthException catch (e) {
       Get.snackbar("Sign Up Failed", e.message ?? e.code);
@@ -114,10 +115,6 @@ class _SignUpScreenState extends State<SignUp> {
     );
   }
 
-  // ----------------------------
-  // UI (original design preserved)
-  // ----------------------------
-
   Widget _buildEmailField() {
     return TextFormField(
       controller: _emailTEController,
@@ -131,12 +128,8 @@ class _SignUpScreenState extends State<SignUp> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
       validator: (value) {
-        if (value == null || value.trim().isEmpty) {
-          return "Enter your email";
-        }
-        if (!GetUtils.isEmail(value.trim())) {
-          return "Enter a valid email";
-        }
+        if (value == null || value.trim().isEmpty) return "Enter your email";
+        if (!GetUtils.isEmail(value.trim())) return "Enter a valid email";
         return null;
       },
     );
@@ -159,9 +152,7 @@ class _SignUpScreenState extends State<SignUp> {
         ),
       ),
       validator: (value) {
-        if (value == null || value.trim().isEmpty) {
-          return "Enter your password";
-        }
+        if (value == null || value.trim().isEmpty) return "Enter your password";
         return null;
       },
     );
@@ -184,12 +175,8 @@ class _SignUpScreenState extends State<SignUp> {
         ),
       ),
       validator: (value) {
-        if (value == null || value.trim().isEmpty) {
-          return "Enter your password again";
-        }
-        if (value != _passwordTEController.text) {
-          return "Passwords do not match";
-        }
+        if (value == null || value.trim().isEmpty) return "Confirm your password";
+        if (value != _passwordTEController.text) return "Passwords do not match";
         return null;
       },
     );
@@ -222,10 +209,7 @@ class _SignUpScreenState extends State<SignUp> {
           const TextSpan(text: "Already have an account? "),
           TextSpan(
             text: "Sign In",
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.teal,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.teal),
             recognizer: TapGestureRecognizer()..onTap = _navigateToSignIn,
           ),
         ],

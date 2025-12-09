@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_role.dart';
 import 'package:salonetic/presentation/ui/screen/auth/sign_in_screen.dart';
-// import 'package:salonetic/presentation/ui/screen/customer/customer_home_screen.dart';
 import 'package:salonetic/presentation/ui/screen/main_bottom_nav_screen.dart';
-import 'package:salonetic/presentation/ui/screen/owner/owner_home_screen.dart';
+
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

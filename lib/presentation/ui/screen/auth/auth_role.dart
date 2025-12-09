@@ -6,7 +6,6 @@ extension AuthRoleExt on AuthRole {
       case AuthRole.owner:
         return 'owner';
       case AuthRole.customer:
-      default:
         return 'customer';
     }
   }

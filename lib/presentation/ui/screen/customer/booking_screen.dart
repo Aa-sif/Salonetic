@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:salonetic/presentation/state_holder/customer_bookings_controller.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_guard.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_role.dart';
 
@@ -11,7 +12,7 @@ class BookingsScreen extends StatefulWidget {
 }
 
 class _BookingsScreenState extends State<BookingsScreen> {
-  bool _loading = true;
+  bool _loadingAuth = true;
   bool _allowed = false;
 
   @override
@@ -24,64 +25,89 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final ok = await AuthGuard.ensureAuth(AuthRole.customer);
     setState(() {
       _allowed = ok;
-      _loading = false;
+      _loadingAuth = false;
     });
+
+    if (ok) {
+      Get.find<CustomerBookingsController>().loadBookings();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+    if (_loadingAuth) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (!_allowed) {
-      // User refused login → take them back
       return const Scaffold(
         body: Center(child: Text("Please sign in to view bookings.")),
       );
     }
 
-    // =============================
-    // BOOKING LIST UI (unchanged)
-    // =============================
-    final List<Map<String, dynamic>> bookings = [];
+    return GetBuilder<CustomerBookingsController>(
+      builder: (controller) {
+        return Scaffold(
+          backgroundColor: const Color(0xFFF6EBFF),
+          appBar: AppBar(
+            title: const Text("Your Bookings"),
+            backgroundColor: Colors.white,
+          ),
+          body: _buildBody(controller),
+        );
+      },
+    );
+  }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF6EBFF),
-      appBar: AppBar(
-        title: const Text("Your Bookings"),
-        backgroundColor: Colors.white,
-      ),
-      body: bookings.isEmpty
-          ? const Center(
+  Widget _buildBody(CustomerBookingsController controller) {
+    if (controller.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (controller.errorMessage != null) {
+      return Center(child: Text("Error: ${controller.errorMessage}"));
+    }
+
+    if (controller.bookings.isEmpty) {
+      return const Center(
         child: Text(
-          'Your Bookings will appear here.',
+          "No bookings found.",
           style: TextStyle(fontSize: 20, color: Colors.purple),
         ),
-      )
-          : ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: bookings.length,
-        itemBuilder: (context, i) {
-          final booking = bookings[i];
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            child: ListTile(
-              title: Text(booking['serviceName'] ?? ''),
-              subtitle: Text('Time: ${booking['selectedTime'] ?? ""}'),
-              trailing: Text(
-                booking['servicePrice'] ?? '',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: controller.bookings.length,
+      itemBuilder: (_, i) {
+        final b = controller.bookings[i];
+
+        return Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          child: ListTile(
+            title: Text(
+              b.serviceName,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Shop: ${b.shopName}"),
+                Text("When: ${b.bookingTime}"),
+              ],
+            ),
+            trailing: Text(
+              b.status,
+              style: TextStyle(
+                color: b.status == "pending" ? Colors.orange : Colors.green,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

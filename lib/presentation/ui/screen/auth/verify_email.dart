@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_role.dart';
 import 'package:salonetic/presentation/ui/screen/auth/sign_in_screen.dart';
-import 'package:salonetic/presentation/ui/screen/customer/customer_profile.dart';
 
 class VerifyEmail extends StatefulWidget {
-  const VerifyEmail({super.key});
+  final AuthRole role;
+  const VerifyEmail({super.key, required this.role});
 
   @override
   State<VerifyEmail> createState() => _VerifyEmailState();
@@ -78,7 +78,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
 
     if (user != null && user.emailVerified) {
       _timer?.cancel();
-      Get.off(() => const ProfileScreen());
+      Get.off(() =>  SignIn(role: widget.role));
     }
   }
 

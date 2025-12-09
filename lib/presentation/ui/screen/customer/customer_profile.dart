@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_preferences.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_role.dart';
 import 'package:salonetic/presentation/ui/screen/auth/sign_in_screen.dart';
-import 'package:salonetic/presentation/ui/screen/main_bottom_nav_screen.dart';
+import 'package:salonetic/presentation/ui/screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -28,7 +28,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => isLoggedIn = logged);
 
     if (!logged) {
-      // Redirect to SignIn if not logged in
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Get.offAll(() => SignIn(role: AuthRole.customer));
       });
@@ -46,9 +45,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return _buildProfileUI(context);
   }
 
-  // ---------------------------
-  // MAIN PROFILE UI (unchanged)
-  // ---------------------------
   Widget _buildProfileUI(BuildContext context) {
     String photoUrl = "https://randomuser.me/api/portraits/men/32.jpg";
 
@@ -60,7 +56,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
             child: Column(
               children: [
-                // Header
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   child: Row(
@@ -82,7 +77,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                // Wallet Section
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: Container(
@@ -146,7 +140,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Options
                 _ProfileOptionCard(
                   options: [
                     _ProfileOption(
@@ -195,7 +188,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                // Logout
                 _ProfileOptionCard(
                   options: [
                     _ProfileOption(
@@ -218,9 +210,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ---------------------------
-  // LOGOUT FUNCTION (cleaned)
-  // ---------------------------
   Future<void> logoutUser() async {
     try {
       await FirebaseAuth.instance.signOut();
@@ -228,16 +217,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.clear();
 
-      Get.offAll(() => MainBottomNavScreen());
+      Get.offAll(()=>HomeScreen());
     } catch (e) {
       Get.snackbar("Logout Failed", e.toString());
     }
   }
 }
 
-// ------------------------------------------
-// Helper Widgets (no changes)
-// ------------------------------------------
 
 class _ProfileOptionCard extends StatelessWidget {
   final List<_ProfileOption> options;

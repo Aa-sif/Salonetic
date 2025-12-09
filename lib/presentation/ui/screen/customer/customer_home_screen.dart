@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:salonetic/presentation/state_holder/new_shop_controller.dart';
+import 'package:salonetic/presentation/state_holder/recently_viewed_controller.dart';
+import 'package:salonetic/presentation/state_holder/recommended_shop_controller.dart';
+import 'package:salonetic/presentation/state_holder/shop_list_controller.dart';
 import 'package:salonetic/presentation/ui/widget/salon_card_slider.dart';
-import 'package:salonetic/presentation/ui/screen/customer/search_screen.dart';
-import 'package:salonetic/presentation/ui/widget/categorie_slider.dart';
+import 'package:salonetic/presentation/ui/widget/category_slider.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -76,9 +80,29 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                   ),
                 ),
               ),
-              SalonCardSlider(salons: demoSalons.take(4).toList()),
+              GetBuilder<RecentlyViewedController>(
+                builder: (controller) {
+                  if (controller.loading) {
+                    return const SizedBox(
+                      height: 150,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  if (controller.recentShops.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+                      child: Text("No recently viewed shops yet",
+                        style: TextStyle(color: Colors.black54),
+                      ),
+                    );
+                  }
+
+                  return SalonCardSlider(salons: controller.recentShops);
+                },
+              ),
+
               const SizedBox(height: 12),
-              // --- Recommended ---
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -93,9 +117,42 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                   ),
                 ),
               ),
-              SalonCardSlider(salons: demoSalons.reversed.take(4).toList()),
+              GetBuilder<RecommendedShopController>(
+                builder: (controller) {
+                  if (controller.inProgress) {
+                    return const SizedBox(
+                      height: 180,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  if (controller.errorMessage != null) {
+                    return SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: Text(
+                          "Error: ${controller.errorMessage}",
+                          style: TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (controller.recommendedShops.isEmpty) {
+                    return const SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: Text("No recommended shops available"),
+                      ),
+                    );
+                  }
+
+                  return SalonCardSlider(salons: controller.recommendedShops);
+                },
+              ),
+
               const SizedBox(height: 12),
-              // --- New to Salonetic ---
+
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -110,8 +167,89 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                   ),
                 ),
               ),
-              SalonCardSlider(salons: demoSalons.skip(2).take(4).toList()),
-              const SizedBox(height: 32),
+              GetBuilder<NewShopController>(
+                builder: (controller) {
+                  if (controller.inProgress) {
+                    return const SizedBox(
+                      height: 180,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  if (controller.errorMessage != null) {
+                    return SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: Text(
+                          "Error: ${controller.errorMessage}",
+                          style: TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (controller.newShops.isEmpty) {
+                    return const SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: Text("No new shops available"),
+                      ),
+                    );
+                  }
+
+                  return SalonCardSlider(salons: controller.newShops);
+                },
+              ),
+
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 3),
+                child: Text(
+                  "All Shops",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+
+              GetBuilder<ShopListController>(
+                builder: (controller) {
+                  if (controller.inProgress) {
+                    return const SizedBox(
+                      height: 200,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  if (controller.errorMessage != null) {
+                    return SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: Text(
+                          "Error: ${controller.errorMessage}",
+                          style: TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (controller.shopList.isEmpty) {
+                    debugPrint("${controller.shopList}");
+                    return const SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: Text(
+                          "No shops available",
+                          style: TextStyle(fontSize: 16, color: Colors.black54),
+                        ),
+                      ),
+                    );
+                  }
+                  return SalonCardSlider(salons: controller.shopList);
+                },
+              )
             ],
           ),
         ),

@@ -1,11 +1,13 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:salonetic/Data/services/network_caller.dart';
+import 'package:salonetic/data/urls.dart';
 import 'package:salonetic/presentation/ui/screen/auth/auth_role.dart';
 import 'package:salonetic/presentation/ui/screen/auth/sign_up_screen.dart';
 import 'package:salonetic/presentation/ui/screen/auth/verify_email.dart';
 import 'package:salonetic/presentation/ui/screen/main_bottom_nav_screen.dart';
+import 'package:salonetic/presentation/ui/screen/owner/create_shop_screen.dart';
 import 'package:salonetic/presentation/ui/screen/owner/shop_home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,63 +34,11 @@ class _SignInState extends State<SignIn> {
     _passwordTEController.dispose();
     super.dispose();
   }
-  //
-  // Future<void> _handleLogin() async {
-  //   if (!_formKey.currentState!.validate()) return;
-  //
-  //   setState(() => _isLoading = true);
-  //
-  //   try {
-  //     // 1. Firebase Login
-  //     final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
-  //       email: _emailTEController.text.trim(),
-  //       password: _passwordTEController.text.trim(),
-  //     );
-  //
-  //     final user = cred.user;
-  //     if (user == null) {
-  //       Get.snackbar("Error", "Login failed");
-  //       return;
-  //     }
-  //
-  //     // 2. Save role/email in Firestore
-  //     await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-  //       "email": user.email,
-  //       "role": widget.role.name,
-  //       "updatedAt": FieldValue.serverTimestamp(),
-  //     }, SetOptions(merge: true));
-  //
-  //     // 3. Save login session locally
-  //     final prefs = await SharedPreferences.getInstance();
-  //     await prefs.setBool('isLoggedIn', true);
-  //     await prefs.setString('role', widget.role.name);
-  //     await prefs.setString('email', user.email!);
-  //     await prefs.setString('uid', user.uid);
-  //
-  //     // 4. Email Verification Check
-  //     if (!user.emailVerified) {
-  //       Get.off(() => const VerifyEmail());
-  //       return;
-  //     }
-  //
-  //     // 5. Success — return to AuthGuard
-  //     Get.back(result: true);
-  //
-  //   } on FirebaseAuthException catch (e) {
-  //     Get.snackbar("Login Failed", e.message ?? e.code);
-  //   } catch (e) {
-  //     Get.snackbar("Error", e.toString());
-  //   }
-  //
-  //   if (mounted) setState(() => _isLoading = false);
-  // }
+
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _isLoading = true);
-
     try {
-      // Firebase Login
       final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailTEController.text.trim(),
         password: _passwordTEController.text.trim(),
@@ -99,37 +49,61 @@ class _SignInState extends State<SignIn> {
         Get.snackbar("Error", "Login failed");
         return;
       }
+      final idToken = await user.getIdToken();
 
-      // Save Firestore role info
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-        "email": user.email,
-        "role": widget.role.name,
-        "updatedAt": FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      // Save session locally
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('isLoggedIn', true);
-      await prefs.setString('role', widget.role.name);
-      await prefs.setString('email', user.email!);
-      await prefs.setString('uid', user.uid);
+      await prefs.setString("token", idToken!);
 
-      // Email verification
+      final check = await Get.find<NetworkCaller>().getRequest(
+        url: Urls.authMe,
+        token: idToken,
+      );
+      bool registered = check.isSuccess && check.responseData["registered"] == true;
+      if (!registered) {
+        final reg = await Get.find<NetworkCaller>().postRequest(
+          url: Urls.registerUser,
+          token: idToken,
+          body: {
+            "role": widget.role.name,
+            "name": user.email ?? "",
+            "phone": "",
+          },
+        );
+
+        if (!reg.isSuccess) {
+          Get.snackbar("Error", reg.errorMassage ?? "Registration failed");
+          return;
+        }
+      }
+
+      await prefs.setBool("isLoggedIn", true);
+      await prefs.setString("role", widget.role.name);
+      await prefs.setString("email", user.email ?? "");
+      await prefs.setString("uid", user.uid);
+
       if (!user.emailVerified) {
-        Get.off(() => const VerifyEmail());
+        Get.off(() => VerifyEmail(role: widget.role,));
         return;
       }
 
-      // ----------------------------------------
-      // ROLE-BASED NAVIGATION
-      // ----------------------------------------
       if (widget.role == AuthRole.owner) {
-        // OWNER → Dashboard
-        Get.offAll(() => const ShopHomeScreen());
-      } else {
-        // CUSTOMER → Go to Profile tab (or refresh main nav)
+        final shopCheck = await Get.find<NetworkCaller>().getRequest(
+          url: Urls.ownerMyShop,
+          token: idToken,
+        );
+        if (shopCheck.isSuccess) {
+          bool exists = shopCheck.responseData["exists"] ?? false;
+          if (exists) {
+            Get.offAll(() => const ShopHomeScreen());
+          } else {
+            Get.offAll(() => CreateShopScreen());
+          }
+        } else {
+          Get.snackbar("Error", shopCheck.errorMassage ?? "Shop check failed");
+        }
+      }
+      else {
         Get.offAll(() => const MainBottomNavScreen());
-        // Get.close(1);
       }
 
     } on FirebaseAuthException catch (e) {
@@ -141,9 +115,8 @@ class _SignInState extends State<SignIn> {
     if (mounted) setState(() => _isLoading = false);
   }
 
-
   void _navigateToRegister() {
-    Get.to(() => const SignUp());
+    Get.to(() => SignUp(role: widget.role,));
   }
 
   @override
@@ -174,9 +147,6 @@ class _SignInState extends State<SignIn> {
     );
   }
 
-  // ----------------------------
-  // UI BUILDERS (original design)
-  // ----------------------------
 
   Widget _buildEmailField() {
     return TextFormField(

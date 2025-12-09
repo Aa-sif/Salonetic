@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:salonetic/presentation/ui/screen/auth/auth_role.dart';
-import 'package:salonetic/presentation/ui/screen/auth/sign_in_screen.dart';
 import 'package:salonetic/presentation/ui/screen/customer/booking_screen.dart';
 import 'package:salonetic/presentation/ui/screen/customer/customer_home_screen.dart';
 import 'package:salonetic/presentation/ui/screen/customer/customer_profile.dart';
-// import 'package:salonetic/presentation/ui/screen/customer/customer_profile.dart';
 import 'package:salonetic/presentation/ui/screen/customer/search_screen.dart';
 import 'package:salonetic/presentation/ui/utils/app_colors.dart';
 
@@ -21,7 +18,6 @@ class _MainBottomNavScreenState extends State<MainBottomNavScreen> {
     CustomerHomeScreen(),
     SearchScreen(),
     BookingsScreen(),
-    // SignIn(role: AuthRole.customer,),
     ProfileScreen()
   ];
 
@@ -49,5 +45,4 @@ class _MainBottomNavScreenState extends State<MainBottomNavScreen> {
       ),
     );
   }
-
 }

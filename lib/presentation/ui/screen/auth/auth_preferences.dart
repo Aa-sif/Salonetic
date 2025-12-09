@@ -1,4 +1,3 @@
-// lib/presentation/auth/auth_preferences.dart
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthPreferences {
@@ -45,5 +44,17 @@ class AuthPreferences {
   static Future<String?> getUid() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_kUid);
+  }
+
+  static const _keyToken = "token";
+
+  static Future<void> saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    prefs.setString(_keyToken, token);
+  }
+
+  static Future<String?> getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyToken);
   }
 }
